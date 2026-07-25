@@ -14,31 +14,39 @@ DEFAULT_SUPABASE_URL = "https://fiwiszpvqfdybffhrxin.supabase.co"
 DEFAULT_SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZpd2lzenB2cWZkeWJmZmhyeGluIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY2NTE3NDEsImV4cCI6MjA5MjIyNzc0MX0.MqOz9bQR_jvuyAElAlbKLLii_OEau0X8IR5ZESp0SEM"
 
 def init_supabase():
-    url = os.environ.get("SUPABASE_URL")
-    key = os.environ.get("SUPABASE_KEY")
+    url = None
+    key = None
 
+    # Check environment variables
+    env_url = os.environ.get("SUPABASE_URL")
+    env_key = os.environ.get("SUPABASE_KEY")
+    if env_url and str(env_url).strip(' \t\n\r"\'') and env_key and str(env_key).strip(' \t\n\r"\''):
+        url = str(env_url).strip(' \t\n\r"\'')
+        key = str(env_key).strip(' \t\n\r"\'')
+
+    # Check Streamlit secrets
     if not url or not key:
         try:
-            if "SUPABASE_URL" in st.secrets:
-                url = st.secrets.get("SUPABASE_URL")
-                key = st.secrets.get("SUPABASE_KEY")
+            sec_url = st.secrets.get("SUPABASE_URL") if hasattr(st, "secrets") else None
+            sec_key = st.secrets.get("SUPABASE_KEY") if hasattr(st, "secrets") else None
+            if sec_url and str(sec_url).strip(' \t\n\r"\'') and sec_key and str(sec_key).strip(' \t\n\r"\''):
+                url = str(sec_url).strip(' \t\n\r"\'')
+                key = str(sec_key).strip(' \t\n\r"\'')
         except Exception:
             pass
 
+    # Hardcoded default fallback
     if not url or not key:
         url = DEFAULT_SUPABASE_URL
         key = DEFAULT_SUPABASE_KEY
 
-    if url:
-        url = str(url).strip(' \t\n\r"\'')
-    if key:
-        key = str(key).strip(' \t\n\r"\'')
-
     try:
-        return create_client(url, key)
-    except Exception as e:
-        return None
+        client = create_client(url, key)
+        if client:
+            return client
+    except Exception:
+        pass
+
+    return create_client(DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_KEY)
 
 supabase = init_supabase()
-if supabase is None:
-    supabase = SupabaseMock()
