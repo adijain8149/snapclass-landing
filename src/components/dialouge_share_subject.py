@@ -4,13 +4,15 @@ import io
 
 @st.dialog("Share Subject Code")
 def share_subject_dialog(subject_name, subject_code):
-    # Get domain from secrets or session state (defaults to snapclass-main if not set)
+    import os
     if "BASE_URL" in st.secrets:
         app_domain = st.secrets["BASE_URL"]
     elif "custom_domain" in st.session_state:
         app_domain = st.session_state["custom_domain"]
+    elif os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
+        app_domain = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
     else:
-        app_domain = "adijain-snapclass.streamlit.app"
+        app_domain = "snapclass-main-cae9.onrender.com"
 
     join_url = f"https://{app_domain}/?join-code={subject_code}"
     st.header("scan to join")
