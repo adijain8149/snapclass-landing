@@ -11,20 +11,21 @@ class SupabaseMock:
         st.stop()
 
 def init_supabase():
+    url = os.environ.get("SUPABASE_URL")
+    key = os.environ.get("SUPABASE_KEY")
+
+    if not url or not key:
+        try:
+            if "SUPABASE_URL" in st.secrets:
+                url = st.secrets.get("SUPABASE_URL")
+                key = st.secrets.get("SUPABASE_KEY")
+        except Exception:
+            pass
+
+    if not url or not key:
+        return None
+
     try:
-        url = None
-        key = None
-
-        if hasattr(st, "secrets") and "SUPABASE_URL" in st.secrets:
-            url = st.secrets["SUPABASE_URL"]
-            key = st.secrets["SUPABASE_KEY"]
-        elif "SUPABASE_URL" in os.environ and "SUPABASE_KEY" in os.environ:
-            url = os.environ["SUPABASE_URL"]
-            key = os.environ["SUPABASE_KEY"]
-
-        if not url or not key:
-            return None
-
         return create_client(url, key)
     except Exception as e:
         return None
